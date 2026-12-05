@@ -9,12 +9,13 @@ import {
   Upload,
 } from 'lucide-react';
 import { AuditLogEntry } from '../types/vault';
+import { TotpSettings } from './TotpSettings';
 
 interface SecurityViewProps {
   require2FA: boolean;
   encryptionMode: string;
   auditLogs: AuditLogEntry[];
-  onToggle2FA: () => void;
+  onSave2FA: (secretOrCode: string | undefined) => Promise<void>;
   onChangePassphrase: (newPass: string) => Promise<void>;
   onExportJson: () => void;
   onExportEncryptedJson: () => void;
@@ -35,7 +36,7 @@ export const SecurityView: React.FC<SecurityViewProps> = ({
   require2FA,
   encryptionMode,
   auditLogs,
-  onToggle2FA,
+  onSave2FA,
   onChangePassphrase,
   onExportJson,
   onExportEncryptedJson,
@@ -98,23 +99,7 @@ export const SecurityView: React.FC<SecurityViewProps> = ({
             Passphrase.
           </div>
 
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-canvas border border-white/[0.06]">
-            <div>
-              <div className="text-xs font-semibold text-white">Two-factor authentication</div>
-              <div className="text-[11px] text-slate-400">Not available in this local-only demo</div>
-            </div>
-            <button
-              type="button"
-              onClick={onToggle2FA}
-              className={
-                require2FA
-                  ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 transition'
-                  : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-elevated text-slate-300 border border-white/10 transition'
-              }
-            >
-              {require2FA ? 'Enabled' : 'Disabled'}
-            </button>
-          </div>
+          <TotpSettings enabled={require2FA} onSave={onSave2FA} />
 
           <form
             onSubmit={handlePassSubmit}
@@ -157,6 +142,7 @@ export const SecurityView: React.FC<SecurityViewProps> = ({
             <div className="text-xs font-semibold text-slate-300">
               Backup &amp; Developer Tools
             </div>
+            <p className="text-[11px] text-amber-200/80">Plain JSON includes server secrets. Encrypted backups also contain the authenticator secret. Data imports preserve this vault’s current authenticator setting.</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"

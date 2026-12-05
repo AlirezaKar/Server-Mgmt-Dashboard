@@ -103,6 +103,7 @@ export interface AuditLogEntry {
 }
 
 export interface VaultPayload {
+  totpSecret?: string;
   sshServers: SSHServer[];
   vpsServers: VPSServer[];
   sshKeys: SSHKeyItem[];

@@ -1,10 +1,5 @@
 import { EncryptedVaultEnvelope, VaultPayload } from '../types/vault';
-import {
-  createDemoVaultPayload,
-  DEFAULT_DEMO_EMAIL,
-  DEFAULT_DEMO_PASSPHRASE,
-  STORAGE_KEY,
-} from '../data/demoData';
+import { STORAGE_KEY } from '../data/demoData';
 
 const PBKDF2_ITERATIONS = 120_000;
 
@@ -124,6 +119,7 @@ export async function decryptVault(
 
 export function normalizePayload(raw: Partial<VaultPayload> | null | undefined): VaultPayload {
   return {
+    totpSecret: typeof raw?.totpSecret === 'string' ? raw.totpSecret : undefined,
     sshServers: Array.isArray(raw?.sshServers) ? raw.sshServers : [],
     vpsServers: Array.isArray(raw?.vpsServers) ? raw.vpsServers : [],
     sshKeys: Array.isArray(raw?.sshKeys) ? raw.sshKeys : [],
@@ -148,18 +144,4 @@ export function loadStoredEnvelope(): EncryptedVaultEnvelope | null {
 
 export function saveEnvelope(envelope: EncryptedVaultEnvelope): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
-}
-
-export async function ensureInitialVaultEnvelope(): Promise<EncryptedVaultEnvelope> {
-  const existing = loadStoredEnvelope();
-  if (existing) return existing;
-
-  const initialPayload = createDemoVaultPayload();
-  const envelope = await encryptVault(initialPayload, DEFAULT_DEMO_PASSPHRASE, {
-    email: DEFAULT_DEMO_EMAIL,
-    require2FA: false,
-    isDemoPassphrase: true,
-  });
-  saveEnvelope(envelope);
-  return envelope;
 }
