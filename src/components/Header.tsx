@@ -4,10 +4,8 @@ import { NavView } from '../types/vault';
 
 interface HeaderProps {
   activeView: NavView;
-  liveTelemetry: boolean;
   onOpenSidebar: () => void;
   onOpenCommandPalette: () => void;
-  onToggleLiveTelemetry: () => void;
   onQuickAdd: () => void;
 }
 
@@ -21,10 +19,8 @@ const VIEW_TITLES: Record<NavView, string> = {
 
 export const Header: React.FC<HeaderProps> = ({
   activeView,
-  liveTelemetry,
   onOpenSidebar,
   onOpenCommandPalette,
-  onToggleLiveTelemetry,
   onQuickAdd,
 }) => {
   return (
@@ -62,21 +58,6 @@ export const Header: React.FC<HeaderProps> = ({
       </button>
 
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          onClick={onToggleLiveTelemetry}
-          className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition ${
-            liveTelemetry
-              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/15'
-              : 'bg-surface text-slate-400 border-white/10 hover:text-slate-200'
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              liveTelemetry ? 'bg-emerald-400 pulse-online' : 'bg-slate-500'
-            }`}
-          />
-          <span>{liveTelemetry ? 'Live' : 'Paused'}</span>
-        </button>
         <button
           onClick={onQuickAdd}
           className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition shadow-sm shadow-sky-500/20"

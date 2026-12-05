@@ -256,8 +256,9 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                 </div>
               )}
 
-              {/* Resource Telemetry */}
-              <div className="grid grid-cols-2 gap-3">
+              <details className="rounded-xl bg-canvas/80 border border-white/[0.06] p-3">
+                <summary className="cursor-pointer text-xs font-semibold text-slate-200">Monitoring <span className="font-normal text-slate-500">· simulated, not live</span></summary>
+              <div className="grid grid-cols-2 gap-3 mt-3">
                 <div className="p-3 rounded-xl bg-canvas/80 border border-white/[0.06]">
                   <div className="flex justify-between text-[11px] text-slate-400 mb-1.5">
                     <span>CPU</span>
@@ -283,6 +284,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   </div>
                 </div>
               </div>
+
+              </details>
 
               {/* Tags */}
               {sshItem.tags && sshItem.tags.length > 0 && (
@@ -391,8 +394,10 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                 </span>
               </div>
 
+              <details className="rounded-xl bg-canvas/80 border border-white/[0.06] p-3">
+                <summary className="cursor-pointer text-xs font-semibold text-slate-200">Monitoring <span className="font-normal text-slate-500">· simulated, not live</span></summary>
               {/* 3-Column Specs */}
-              <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="grid grid-cols-3 gap-2.5 text-center mt-3">
                 <div className="p-3 rounded-xl bg-canvas/80 border border-white/[0.06]">
                   <div className="text-[10px] text-slate-500">vCPU</div>
                   <div className="text-sm font-mono font-bold text-white mt-0.5">
@@ -417,6 +422,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   </div>
                 </div>
               </div>
+
+              </details>
 
               {/* Quick SSH Command for VPS */}
               <div className="p-3.5 rounded-2xl bg-canvas border border-white/[0.08] space-y-1.5">

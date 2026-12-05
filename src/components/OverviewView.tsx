@@ -1,31 +1,18 @@
 import React, { useState } from 'react';
-import { BarChart3, Filter, Plus, Star, Terminal } from 'lucide-react';
+import { Filter, Plus, Star, Terminal } from 'lucide-react';
 import {
-  ChartRange,
   DirectoryFilterType,
   SSHServer,
   VPSServer,
 } from '../types/vault';
 import { statusDotClass } from '../utils/ssh';
 import { ServerRow } from './ServerRow';
-import { TelemetryChart } from './TelemetryChart';
-
-interface TelemetrySeriesData {
-  labels: string[];
-  cpu: number[];
-  mem: number[];
-}
 
 interface OverviewViewProps {
   sshServers: SSHServer[];
   vpsServers: VPSServer[];
   dirFilterType: DirectoryFilterType;
-  showTelemetry: boolean;
-  chartRange: ChartRange;
-  telemetrySeries: Record<ChartRange, TelemetrySeriesData>;
   onChangeDirFilterType: (type: DirectoryFilterType) => void;
-  onToggleTelemetry: () => void;
-  onChangeChartRange: (range: ChartRange) => void;
   onInspect: (kind: 'ssh' | 'vps', id: string) => void;
   onTogglePin: (kind: 'ssh' | 'vps', id: string) => void;
   onCopyIp: (ip: string) => void;
@@ -39,12 +26,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   sshServers,
   vpsServers,
   dirFilterType,
-  showTelemetry,
-  chartRange,
-  telemetrySeries,
   onChangeDirFilterType,
-  onToggleTelemetry,
-  onChangeChartRange,
   onInspect,
   onTogglePin,
   onCopyIp,
@@ -100,14 +82,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           return hay.includes(q);
         })
       : [];
-
-  const byProvider: Record<string, number> = {};
-  vpsServers.forEach((v) => {
-    byProvider[v.provider] = (byProvider[v.provider] || 0) + Number(v.cost || 0);
-  });
-  const sortedProviders = Object.entries(byProvider).sort((a, b) => b[1] - a[1]);
-
-  const activeSeries = telemetrySeries[chartRange] || telemetrySeries['1h'];
 
   return (
     <section className="space-y-6">
@@ -226,17 +200,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 className="w-full pl-8 pr-3 py-2 rounded-xl bg-surface border border-white/[0.07] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
               />
             </div>
-            <button
-              onClick={onToggleTelemetry}
-              className={`px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-1.5 shrink-0 transition ${
-                showTelemetry
-                  ? 'bg-sky-500/15 border-sky-500/30 text-sky-300'
-                  : 'bg-surface hover:bg-elevated border-white/[0.07] text-slate-300'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5 text-sky-400" />
-              <span className="hidden sm:inline">Telemetry</span>
-            </button>
           </div>
         </div>
 
@@ -300,80 +263,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </div>
 
-      {/* Clean Collapsible Telemetry & Cost Panel */}
-      {showTelemetry && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
-          <div className="lg:col-span-2 panel rounded-2xl p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 className="text-sm font-semibold text-white">Fleet CPU &amp; Memory</h3>
-                <p className="text-xs text-slate-400">
-                  Live simulated utilization across active nodes
-                </p>
-              </div>
-              <div className="flex items-center gap-1 bg-canvas p-1 rounded-lg border border-white/[0.06]">
-                {(['1h', '6h', '24h'] as const).map((r) => {
-                  const active = chartRange === r;
-                  return (
-                    <button
-                      key={r}
-                      onClick={() => onChangeChartRange(r)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium uppercase transition ${
-                        active
-                          ? 'bg-sky-500/20 text-sky-300'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <TelemetryChart
-              labels={activeSeries.labels}
-              cpuData={activeSeries.cpu}
-              memData={activeSeries.mem}
-            />
-          </div>
-
-          <div className="panel rounded-2xl p-5 flex flex-col justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-white mb-1">Cloud Spend</h3>
-              <p className="text-xs text-slate-400 mb-4">Monthly VPS cost by vendor</p>
-              <div className="space-y-3">
-                {sortedProviders.length === 0 ? (
-                  <p className="text-xs text-slate-500">No VPS instances tracked yet.</p>
-                ) : (
-                  sortedProviders.map(([prov, cost]) => {
-                    const pct = totalCost > 0 ? Math.round((cost / totalCost) * 100) : 0;
-                    return (
-                      <div key={prov}>
-                        <div className="flex justify-between text-xs mb-1">
-                          <span className="text-slate-200">{prov}</span>
-                          <span className="font-mono text-slate-400">${cost.toFixed(2)}</span>
-                        </div>
-                        <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-sky-400 to-indigo-500 rounded-full"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-            <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between">
-              <span className="text-xs text-slate-400">Monthly Total</span>
-              <span className="text-base font-bold font-mono text-white">
-                ${totalCost.toFixed(2)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };
