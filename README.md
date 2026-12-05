@@ -5,3 +5,9 @@ A client-side React, TypeScript and Vite dashboard for tracking SSH hosts and VP
 On first visit the demo vault uses passphrase **nexus2026**. Change it before entering real data. Vault data is encrypted in browser localStorage using PBKDF2-SHA256 and AES-256-GCM. A secure context (HTTPS or localhost) with Web Crypto is required. Data remains on this browser/device; export a backup to move it. Plain JSON exports contain secrets in cleartext. Encrypted exports use the current passphrase.
 
 This is an offline management inventory, not a remote administration service: telemetry, terminal commands, ping, VPS power and snapshots are simulations and do not contact servers. Two-factor authentication is not implemented. Generated Ed25519 private keys are downloaded as PKCS#8 PEM and are not stored in the vault; keep the downloaded file safe. Changing or losing the passphrase without a backup makes the encrypted vault unrecoverable.
+
+## Windows helper
+
+Run `helper.bat` from Windows Command Prompt or double-click it. The menu installs dependencies, starts the development server or production preview, runs build/type checks, displays diagnostic information and supports Git fetch, pull and push. Stop a running server with Ctrl+C (Windows may ask whether to terminate the batch job).
+
+The pull and push options fetch and list remote `origin` branches for numbered selection. For safety, the selected remote branch must match the currently checked-out local branch; the helper does not switch branches or merge another branch into it. Confirm the operation when prompted. Push sends existing commits only—it does not stage or commit changes. New local-only branches must be published separately before they appear in the remote list.
